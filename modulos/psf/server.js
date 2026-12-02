@@ -808,6 +808,28 @@ app.get('/productos-terminados/:codProducto/historial', async (req, res) => {
     }
 });
 
+// Crea las tablas que falten (init-db/01-schema.sql usa CREATE TABLE IF NOT EXISTS),
+// así una base nueva/vacía queda lista sin pasos manuales. No toca datos existentes.
+async function asegurarEsquema() {
+  const archivo = path.join(path.dirname(fileURLToPath(import.meta.url)), 'init-db', '01-schema.sql');
+  if (!fs.existsSync(archivo)) return;
+  const sentencias = fs.readFileSync(archivo, 'utf8')
+    .split('\n').filter(l => !l.trim().startsWith('--')).join('\n')
+    .split(';').map(x => x.trim())
+    .filter(x => x && !/^(CREATE DATABASE|USE)\b/i.test(x));
+  for (let intento = 1; intento <= 30; intento++) {
+    try {
+      for (const sql of sentencias) await pool.query(sql);
+      console.log('Esquema de la base verificado');
+      return;
+    } catch (error) {
+      if (intento === 30) { console.error('No se pudo verificar el esquema:', error.message); return; }
+      await new Promise(r => setTimeout(r, 2000));
+    }
+  }
+}
+asegurarEsquema();
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Servidor corriendo en http://localhost:${PORT}`);

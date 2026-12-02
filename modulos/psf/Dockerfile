@@ -16,6 +16,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=builder /app/dist ./dist
 COPY server.js db.js ./
+COPY init-db ./init-db
 RUN mkdir -p /app/data /app/tmp_uploads
 EXPOSE 3000
 CMD ["node", "server.js"]
