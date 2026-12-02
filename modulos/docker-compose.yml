@@ -1,0 +1,49 @@
+# Despliegue de Módulos PSF (modulos.sandboxtest.online)
+# El túnel de Cloudflare apunta modulos.sandboxtest.online -> localhost:${APP_HOST_PORT:-3002}
+services:
+  app:
+    build:
+      context: ./psf
+      dockerfile: Dockerfile
+    restart: always
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_NAME=${DB_NAME:-insumos}
+      - DB_USER=${DB_USER:-insumos}
+      - DB_PASSWORD=${DB_PASSWORD:-insumos_password}
+      - DATA_DIR=/app/data
+    volumes:
+      - app_data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "3000"
+    ports:
+      - "${APP_HOST_PORT:-3002}:3000"
+
+  db:
+    image: mariadb:10.4
+    restart: always
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_general_ci
+    environment:
+      - MYSQL_ROOT_PASSWORD=${DB_ROOT_PASSWORD:-root_password}
+      - MYSQL_DATABASE=${DB_NAME:-insumos}
+      - MYSQL_USER=${DB_USER:-insumos}
+      - MYSQL_PASSWORD=${DB_PASSWORD:-insumos_password}
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./psf/init-db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-root_password}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  db_data:
+  app_data:

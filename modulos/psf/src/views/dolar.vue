@@ -1,4 +1,5 @@
 <script setup>
+import { API } from '@/config'
 // DOLAR
 
 import { ref, onMounted } from 'vue'
@@ -11,7 +12,7 @@ const guardando = ref(false)
 async function cargarCotizacion() {
   cargando.value = true
   try {
-    const res = await fetch('http://localhost:3000/dolar')
+    const res = await fetch(`${API}/dolar`)
     if (!res.ok) throw new Error('Error al obtener la cotización')
     const data = await res.json()
     precioDolar.value = data.precioDolar
@@ -32,7 +33,7 @@ async function guardarCotizacion() {
 
   guardando.value = true
   try {
-    const res = await fetch('http://localhost:3000/dolar', {
+    const res = await fetch(`${API}/dolar`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ precioDolar: nuevoPrecio.value })

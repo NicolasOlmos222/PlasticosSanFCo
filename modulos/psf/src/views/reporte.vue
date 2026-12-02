@@ -1,4 +1,5 @@
 <script setup>
+import { API } from '@/config'
 // REPORTE
 
 import { ref, computed, onMounted } from 'vue'
@@ -13,7 +14,7 @@ const busqueda = ref('')
 async function cargarProductos() {
   cargando.value = true
   try {
-    const res = await fetch('http://localhost:3000/modulouno')
+    const res = await fetch(`${API}/modulouno`)
     if (!res.ok) throw new Error('Error al obtener los productos')
     productos.value = await res.json()
   } catch (err) {
@@ -26,7 +27,7 @@ async function cargarProductos() {
 
 async function cargarCotizacionDolar() {
   try {
-    const res = await fetch('http://localhost:3000/dolar')
+    const res = await fetch(`${API}/dolar`)
     if (res.ok) {
       const data = await res.json()
       precioDolar.value = Number(data.precioDolar) || 0

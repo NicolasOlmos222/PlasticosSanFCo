@@ -1,10 +1,39 @@
 import express from 'express';
 import cors from 'cors';
 import pool from './db.js';
+import { fileURLToPath } from 'url';
 
 const app = express();
 app.use(express.json());
 app.use(cors());
+
+// ------------------------------------------------------------
+// Producción: el mismo servidor entrega el frontend compilado (dist/)
+// y la API también responde bajo /api (ej: /api/formulas), para que
+// las rutas del frontend (/formulas, /insumos...) no choquen con la API.
+// En local (sin dist/) todo sigue funcionando igual que antes.
+// ------------------------------------------------------------
+const DIST_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), 'dist');
+const HAY_DIST = fs.existsSync(path.join(DIST_PATH, 'index.html'));
+const servirEstaticos = express.static(DIST_PATH);
+app.use((req, res, next) => {
+  if (req.url === '/api' || req.url.startsWith('/api/') || req.url.startsWith('/api?')) {
+    req.url = req.url.slice(4) || '/';
+    if (!req.url.startsWith('/')) req.url = '/' + req.url;
+    return next();
+  }
+  if (HAY_DIST && (req.method === 'GET' || req.method === 'HEAD')) {
+    return servirEstaticos(req, res, () => {
+      if ((req.headers.accept || '').includes('text/html')) {
+        return res.sendFile(path.join(DIST_PATH, 'index.html'));
+      }
+      next();
+    });
+  }
+  next();
+});
+
+app.get('/health', (_req, res) => res.json({ status: 'ok' }));
 
 async function guardarVersionHistorial(codFormula) {
   const [[formula]] = await pool.query('SELECT Nombre FROM formulas WHERE CodFormula = ?', [codFormula]);
@@ -401,7 +430,9 @@ import os from 'os';
 // Si preferís guardarlo en otra ubicación (por ejemplo un disco compartido),
 // cambiá esta línea por una ruta absoluta, ej:
 //   const CARPETA_PARTES = 'C:\\PSF\\partes_diarios';
-const CARPETA_PARTES = path.join(os.homedir(), 'Documents', 'PartesDiarios');
+// En el servidor DATA_DIR apunta a un volumen persistente (ej: /app/data)
+const CARPETA_DATOS = process.env.DATA_DIR || path.join(os.homedir(), 'Documents');
+const CARPETA_PARTES = path.join(CARPETA_DATOS, 'PartesDiarios');
 if (!fs.existsSync(CARPETA_PARTES)) fs.mkdirSync(CARPETA_PARTES, { recursive: true });
 
 const CARPETA_TEMP = path.join(process.cwd(), 'tmp_uploads');
@@ -545,7 +576,7 @@ app.post('/partes/backup-pdf', uploadPdf.single('pdf'), async (req, res) => {
 });
 
 // Junto a CARPETA_PARTES
-const CARPETA_COMANDAS = path.join(os.homedir(), 'Documents', 'Comandas');
+const CARPETA_COMANDAS = path.join(CARPETA_DATOS, 'Comandas');
 if (!fs.existsSync(CARPETA_COMANDAS)) fs.mkdirSync(CARPETA_COMANDAS, { recursive: true });
 
 app.post('/comandas/backup-pdf', uploadPdf.single('pdf'), async (req, res) => {
@@ -568,7 +599,7 @@ app.post('/comandas/backup-pdf', uploadPdf.single('pdf'), async (req, res) => {
 
 // Carpeta donde se guardan los Excel exportados de Fórmulas.
 // Cambiá la ruta si querés otra, ej: 'C:\\PSF\\ExcelFormulas'
-const CARPETA_EXCEL = path.join(os.homedir(), 'Documents', 'FormulasExcel');
+const CARPETA_EXCEL = path.join(CARPETA_DATOS, 'FormulasExcel');
 
 app.post('/formulas/exportar-excel', uploadPdf.single('excel'), async (req, res) => {
     try {
@@ -777,6 +808,7 @@ app.get('/productos-terminados/:codProducto/historial', async (req, res) => {
     }
 });
 
-app.listen(3000, () => {
-  console.log('Servidor corriendo en http://localhost:3000');
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`Servidor corriendo en http://localhost:${PORT}`);
 });

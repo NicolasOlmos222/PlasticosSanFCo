@@ -1,4 +1,5 @@
 <script setup>
+import { API } from '@/config'
 // PARTE DIARIO
 
 // Módulo "Parte Diario" — sigue el mismo patrón que Comanda.vue
@@ -7,7 +8,6 @@
 import { reactive, ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import html2pdf from 'html2pdf.js'
 
-const API = 'http://localhost:3000'
 
 // ==========================================
 // Datos generales del parte

@@ -1,4 +1,5 @@
 <script setup>
+import { API } from '@/config'
 // COMANDA DE MATERIALES
 
 import { ref, reactive, computed, onMounted, onUnmounted, nextTick } from 'vue'
@@ -27,12 +28,12 @@ function alTerminarImpresion() {
 const fechaHoy = computed(() => new Date().toLocaleDateString('es-AR'))
 
 async function cargarFormulas() {
-  const res = await fetch('http://localhost:3000/formulas')
+  const res = await fetch(`${API}/formulas`)
   formulas.value = res.ok ? await res.json() : []
 }
 
 async function cargarInsumos() {
-  const res = await fetch('http://localhost:3000/modulouno')
+  const res = await fetch(`${API}/modulouno`)
   insumos.value = res.ok ? await res.json() : []
 }
 
@@ -56,7 +57,7 @@ async function onCambiarFormula() {
   }
   cargando.value = true
   try {
-    const res = await fetch(`http://localhost:3000/formulas/${codFormula.value}/detalle`)
+    const res = await fetch(`${API}/formulas/${codFormula.value}/detalle`)
     if (!res.ok) throw new Error('Error al obtener el detalle de la fórmula')
     const data = await res.json()
     nombreFormula.value = data.Nombre
@@ -255,7 +256,7 @@ async function guardarPdfComanda(blobPdf) {
   formData.append('numero', numeroOrden.value)
 
   try {
-    const res = await fetch('http://localhost:3000/comandas/backup-pdf', {
+    const res = await fetch(`${API}/comandas/backup-pdf`, {
       method: 'POST',
       body: formData
     })

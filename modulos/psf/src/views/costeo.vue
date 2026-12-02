@@ -1,10 +1,10 @@
 <script setup>
+import { API } from '@/config'
 //COSTEO DE FÓRMULAS Y PRODUCTOS TERMINADOS
 
 import { ref, computed, onMounted, watch } from 'vue'
 import XLSX from 'xlsx-js-style'
 
-const API = 'http://localhost:3000'
 
 const exito = ref('')
 const exportando = ref(false)

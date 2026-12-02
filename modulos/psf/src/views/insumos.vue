@@ -1,4 +1,5 @@
 <script setup>
+import { API } from '@/config'
 // INSUMOS
 
 import { ref, reactive, computed, onMounted } from 'vue'
@@ -7,7 +8,7 @@ const precioDolar = ref(0)
 
 async function cargarCotizacionDolar() {
   try {
-    const res = await fetch('http://localhost:3000/dolar')
+    const res = await fetch(`${API}/dolar`)
     if (res.ok) {
       const data = await res.json()
       precioDolar.value = Number(data.precioDolar) || 0
@@ -24,7 +25,7 @@ async function cargarProductos() {
   cargando.value = true
 
   try {
-    const res = await fetch('http://localhost:3000/modulouno')
+    const res = await fetch(`${API}/modulouno`)
 
     if (!res.ok) throw new Error('Error al obtener los productos')
 
@@ -144,7 +145,7 @@ async function guardarEdicionProducto() {
   const { CodArtPatron, CodArticulo } = editandoProducto.value // claves fijas, para ubicar la fila
   cargando.value = true
   try {
-    const res = await fetch(`http://localhost:3000/modulouno/${CodArtPatron}/${CodArticulo}`, {
+    const res = await fetch(`${API}/modulouno/${CodArtPatron}/${CodArticulo}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -181,7 +182,7 @@ async function eliminarProducto(p) {
 
   cargando.value = true
   try {
-    const res = await fetch(`http://localhost:3000/modulouno/${p.CodArtPatron}/${p.CodArticulo}`, {
+    const res = await fetch(`${API}/modulouno/${p.CodArtPatron}/${p.CodArticulo}`, {
       method: 'DELETE'
     })
 
@@ -218,7 +219,7 @@ async function toggleMostrarProductos() {
   cargando.value = true
 
   try {
-    const res = await fetch('http://localhost:3000/modulouno')
+    const res = await fetch(`${API}/modulouno`)
 
     if (!res.ok) throw new Error('Error al obtener los productos')
 
@@ -245,7 +246,7 @@ async function agregarProducto() {
   cargando.value = true
 
   try {
-    const res = await fetch('http://localhost:3000/modulouno', {
+    const res = await fetch(`${API}/modulouno`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...nuevoProducto })

@@ -1,4 +1,5 @@
 <script setup>
+import { API } from '@/config'
 // FORMULAS
 
 import { ref, computed, onMounted, watch } from 'vue'
@@ -38,9 +39,9 @@ async function cargarTodo() {
   error.value = ''
   try {
     const [resInsumos, resFormulas, resDetalle] = await Promise.all([
-      fetch('http://localhost:3000/modulouno'),
-      fetch('http://localhost:3000/formulas'),
-      fetch('http://localhost:3000/formulas/detalle')
+      fetch(`${API}/modulouno`),
+      fetch(`${API}/formulas`),
+      fetch(`${API}/formulas/detalle`)
     ])
     if (!resInsumos.ok) throw new Error('Error al obtener los insumos')
     insumosDisponibles.value = await resInsumos.json()
@@ -258,7 +259,7 @@ async function crearFormula() {
   const nombre = nuevoNombreFormula.value.trim().toUpperCase()
   if (!nuevoCodFormula.value || !nombre) return
   try {
-    const res = await fetch('http://localhost:3000/formulas', {
+    const res = await fetch(`${API}/formulas`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ CodFormula: nuevoCodFormula.value, Nombre: nombre })
@@ -297,7 +298,7 @@ async function abrirHistorial(f) {
   historialAbierto.value = f.CodFormula
   cargandoHistorial.value = true
   try {
-    const res = await fetch(`http://localhost:3000/formulas/${f.CodFormula}/historial`)
+    const res = await fetch(`${API}/formulas/${f.CodFormula}/historial`)
     historialData.value = res.ok ? await res.json() : []
   } catch (err) {
     console.error(err)
@@ -321,7 +322,7 @@ async function guardarEdicion(f) {
   const nombre = nombreEdicion.value.trim().toUpperCase()
   if (!nombre) return
   try {
-    const res = await fetch(`http://localhost:3000/formulas/${f.CodFormula}`, {
+    const res = await fetch(`${API}/formulas/${f.CodFormula}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ Nombre: nombre })
@@ -339,7 +340,7 @@ async function guardarEdicion(f) {
 async function eliminarFormula(f) {
   if (!confirm(`¿Eliminar la fórmula ${f.CodFormula} — ${f.Nombre}? Esto borra también todas las cantidades cargadas para esa fórmula.`)) return
   try {
-    const res = await fetch(`http://localhost:3000/formulas/${f.CodFormula}`, { method: 'DELETE' })
+    const res = await fetch(`${API}/formulas/${f.CodFormula}`, { method: 'DELETE' })
     if (!res.ok) throw new Error('Error al eliminar')
 
     listaFormulas.value = listaFormulas.value.filter(x => x.CodFormula !== f.CodFormula)
@@ -377,7 +378,7 @@ async function guardarCelda(codFormula, codArticulo) {
 
   if (!e || e.valor === '' || e.valor === null || e.valor === undefined) {
     try {
-      await fetch(`http://localhost:3000/formulas/${codFormula}/${codArticulo}`, { method: 'DELETE' })
+      await fetch(`${API}/formulas/${codFormula}/${codArticulo}`, { method: 'DELETE' })
       const f = listaFormulas.value.find(x => x.CodFormula === codFormula)
       if (f) f.FechaModificacion = new Date().toISOString() // 👈
     } catch (err) {
@@ -389,7 +390,7 @@ async function guardarCelda(codFormula, codArticulo) {
 
   const cantidadKg = aKilos(e.valor, e.unidad)
   try {
-    const res = await fetch(`http://localhost:3000/formulas/${codFormula}/${codArticulo}`, {
+    const res = await fetch(`${API}/formulas/${codFormula}/${codArticulo}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ Cantidad: cantidadKg, Unidad: e.unidad })
@@ -535,7 +536,7 @@ async function exportarExcel() {
     const fd = new FormData()
     fd.append('excel', blob, nombreArchivo)
 
-    const res = await fetch('http://localhost:3000/formulas/exportar-excel', {
+    const res = await fetch(`${API}/formulas/exportar-excel`, {
       method: 'POST',
       body: fd
     })
