@@ -454,6 +454,14 @@ async function buscarProductoFila(fila) {
   }
 }
 
+// TIPO impreso con el peso de cada rollo concatenado, ej. "LIVIANA INT. BLANCO - 2KG"
+function tipoConPeso(fila) {
+  if (!fila.tipo) return ''
+  const peso = Number(fila.peso)
+  if (fila.peso === null || fila.peso === '' || !peso) return fila.tipo
+  return `${fila.tipo} - ${Number(peso.toFixed(2))}KG`
+}
+
 function pesoTotalFila(fila) {
   if (fila.peso === null) return null
   const cantidad = Number(fila.cantidad) || 0
@@ -1022,7 +1030,7 @@ function irCampoSiguiente(event) {
                     <td>{{ fila.codigoProducto || '0' }}</td>
                     <td class="cantidad">{{ fila.cantidad ?? '0' }}</td>
                     <td>{{ fila.medida || '' }}</td>
-                    <td>{{ fila.tipo || '' }}</td>
+                    <td>{{ tipoConPeso(fila) }}</td>
                     <td>{{ pesoTotalFila(fila) ?? '' }}</td>
                     <td></td>
                   </tr>
